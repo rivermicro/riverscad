@@ -1,185 +1,185 @@
 # RiverSCAD
 
-**Live preview, parameters and export for [OpenSCAD](https://openscad.org) models, inside VS Code.**
-You need nothing else: no OpenSCAD, no other programs, no account, no internet connection.
+**See your [OpenSCAD](https://openscad.org) models in 3D while you write them, right inside VS Code.**
+Nothing else to install: no OpenSCAD, no account, no internet connection.
 
 ![Code on the left, and the model it makes on the right](media/preview.png)
 
-- **Live preview.** The model follows your code as you type, with colours, `#` and `%`, and 2D shapes.
-- **Parameters.** Sliders and lists for the values in your model, from the same comments as OpenSCAD's
-  Customizer.
-- **Export** to STL, 3MF, STEP, GLB, PLY, OFF, OBJ, AMF, SVG and DXF. STEP files can have true round
-  faces, so that CAD programs see a cylinder rather than many flat strips.
-- **Help while you type.** Suggestions, parameter hints, Go to Definition, and mistakes underlined.
-- **Libraries** such as BOSL2 work, as do `import()`, `surface()` and `text()`.
-- **Private.** Everything runs on your computer. Nothing is sent anywhere, and there is no telemetry.
+- **Live preview** that follows your code as you type
+- **Sliders and lists** to try out sizes without touching the code
+- **Export** for 3D printers, CAD programs, laser cutters and the web
+- **Help while you type:** suggestions, parameter hints, and mistakes underlined
+- **Libraries** such as BOSL2 work
+- **Private:** your models stay on your computer, and there is no telemetry
 
-## Start
+## Your first model in five minutes
 
-Open a `.scad` file and press `Ctrl+K V` (`Cmd+K V` on a Mac), or use the preview button at
-the top right of the editor.
+You need VS Code 1.90 or later, with RiverSCAD installed from the Extensions view.
 
-RiverSCAD needs VS Code 1.90 or later. It has commands and keys of its own, so other OpenSCAD
-extensions can stay installed. If you then get suggestions twice, turn off `scad.hints.enabled`.
+### 1. Open the preview
 
-## The preview
+Make a new file called `holder.scad`, and paste this pen holder:
 
-Drag to rotate, right-drag to pan, and turn the wheel to zoom in on the place under the pointer. The
-view keeps the whole model in sight until you move it; **Fit** goes back to that. Click an end of the
-axis marker in the corner to look from that side.
+```scad
+// Outer width
+width = 60;   // [40:100]
+height = 90;  // [50:120]
+// Thickness of the wall and the floor
+wall = 3;     // [2:6]
+// How smooth round shapes are
+$fn = 64;     // [16:128]
 
-How long the last update took and the size of the model are in VS Code's status bar.
+difference() {
+  cylinder(d = width, h = height);
+  translate([0, 0, wall])
+    cylinder(d = width - 2 * wall, h = height);
+}
+```
 
-Click in the preview to use its keys:
+Press `Ctrl+K`, then `V` (`Cmd+K`, then `V` on a Mac), or click the preview button at the top right of the
+editor. The model appears next to your code.
+
+### 2. Look around
+
+Drag to rotate, right-drag to move, and turn the wheel to zoom. Lost? Click in the preview and press `F`
+to fit the model in the view.
+
+### 3. Change something
+
+Set `height` to `60` and back to `90`, and watch the model follow. Now put a `#` in front of `translate`:
+the part that is cut away shows up in red. Remove the `#` again when you have seen enough.
+
+### 4. Play with the sliders
+
+Click in the preview and press `P`. The values at the top of your file are now sliders, because of the
+comments behind them, such as `// [40:100]`. Your code stays as it is.
+
+![The pen holder with its sliders](media/parameters.png)
+
+### 5. Export it
+
+Press `E`, and choose a name and a format. For a 3D printer, pick **3MF** and open the file in your slicer.
+
+That's it. The rest of this page is for looking things up.
+
+## Buttons and keys
+
+The buttons are above the preview. The keys work after a click in the preview.
 
 | Key | Does |
 |---|---|
-| `R` | Render |
-| `E` | Export… |
-| `P` | Show or hide the parameters |
+| `R` | Render: show the model exactly as it will be exported |
+| `E` | Export |
+| `P` | Parameters |
 | `F` | Fit the model in the view |
-| `A` | Show or hide the axes and their coordinates |
-| `G` | Show or hide the grid |
-| `W` | Show or hide the edges of the model |
-| `1` `2` `3` `4` `5` `6` | Look from the front, right, top, back, left, bottom |
-| `Esc` | Cancel the render |
+| `A` `G` `W` | Show or hide the axes, the grid, the edges |
+| `1` to `6` | Look from the front, right, top, back, left, bottom |
+| `Esc` | Cancel a render |
 
-**Edges** draws a line wherever two faces meet at an angle, which shows how coarse round shapes are.
-These are also the edges of a STEP file with `faceted` faces.
-
-Messages are listed below the view. Click one to go to its line in the code.
-
-## Libraries and other files
-
-`include` and `use` work for files inside the workspace folder, and the preview follows
-changes to them. For shared libraries, list the folders that contain them in your settings.
-For example, if BOSL2 is in `~/openscad/BOSL2`:
-
-```json
-"scad.libraryFolders": ["~/openscad"]
-```
-
-`import()` and `surface()` work for files in the same places.
-
-`text()` uses the bundled Liberation fonts. Fonts installed on your system are not used; to
-use another font, put the file in the workspace and add `use <font.ttf>`.
-
-## Render and export
-
-**Render** shows the model as it will be exported: with `$preview` set to false and
-without the `#`/`%` overlays. The next update returns to the preview. It always uses the code as it is
-in the editor, saved or not.
-
-While something takes a moment, the status bar says what, and a line below the buttons shows how
-far it is. The percentage is an estimate: it compares the time so far with the last run of the same
-kind. The first time, and when a run takes longer than the last one, you see the seconds instead.
-
-**Export…** always renders the model this way first. The status bar shows how far it is, too. The file name's ending decides the format:
-
-| For | Format | Keeps colours |
-|---|---|---|
-| 3D printing | **3MF**, which also says that sizes are in millimetres | Yes |
-| 3D printing, with programs that do not read 3MF | STL | No |
-| CAD programs | STEP (`.step` or `.stp`) | Yes, but not transparency |
-| Viewers, the web and presentations | GLB | Yes |
-| Mesh tools | PLY, OFF | Yes |
-| Mesh tools | OBJ, AMF | No |
-| 2D models, such as for laser cutters | SVG, DXF | No |
-
-The setting `scad.export.step` says what the faces in STEP files are:
-
-- `faceted`, unless you change it: each flat side is one face that CAD programs can work with. A
-  cylinder is as many flat strips as `$fn` gives it. Detailed spheres make large files that CAD
-  programs open slowly.
-- `round`: cylinders, cones, spheres and tori become true round faces, also where something is cut
-  away from them, and for rounded corners from `offset`, `hull` or `minkowski`. The files are much
-  smaller. What is not clearly round stays flat:
-  - Shapes with up to 12 sides, which could be meant as polygons. Small holes have few sides
-    unless you raise `$fn`.
-  - Shapes that are scaled to an oval, twisted, or not round to begin with.
-  - Pieces with only a few strips left, and places where the true surfaces would not meet properly.
-- `triangles`: every triangle is a face, if a program has trouble with the other kinds.
-
-Round faces are where you meant the shape to be, so the size differs a little from the mesh: a
-cylinder from OpenSCAD is slightly thinner than its radius says.
+Times, sizes and progress are in the status bar at the bottom of the window.
 
 ## Parameters
 
-![The Parameters panel next to a model that shows its edges](media/parameters.png)
-
-**Parameters** opens a panel for trying other values without editing the code. It lists the
-top-level values of the model, and reads the same comments as OpenSCAD's Customizer:
+Values at the top of your file become controls, with the same comments as in OpenSCAD's Customizer:
 
 ```scad
+/* [Size] */
 // Width of the box
 width = 20;       // [10:100]
-/* [Style] */
+/* [Look] */
 shape = "round";  // [round, square]
+lid = true;
 /* [Hidden] */
-wall = 2;
+gap = 0.2;
 ```
 
-Render and Export use the values from the panel too. Your model's code is never changed.
+| Write | To get |
+|---|---|
+| `// [10:100]` behind a value | A slider |
+| `// [0:0.5:5]` | A slider with steps of 0.5 |
+| `// [round, square]` | A list |
+| `// [10:Small, 20:Large]` | A list with names |
+| `true` or `false` as the value | A checkbox |
+| A comment on the line above | An explanation |
+| `/* [Size] */` | A group with a name. What follows `/* [Hidden] */` is not shown |
 
-**Save as…** keeps the values under a name, in a `.json` file next to the model (`box.json` for
-`box.scad`). This is the file OpenSCAD's Customizer uses, so the sets work in both programs.
-Values that are not saved last until you close the preview.
+**Save as…** keeps your values under a name, in a `.json` file next to the model. OpenSCAD can use it too.
 
-## Colours
+## Which format?
 
-The 3D view follows the editor's theme. For a fixed look, such as Paper, Blueprint or Midnight, pick
-a colour scheme in the setting `scad.preview.colorScheme`.
+| For | Use | Colours |
+|---|---|---|
+| 3D printing | **3MF**, or STL for older programs | 3MF only |
+| CAD programs | **STEP** | Yes |
+| The web and presentations | **GLB** | Yes |
+| Laser cutting, and other flat shapes | **SVG** or DXF | No |
+| Mesh tools | PLY, OFF, OBJ, AMF | PLY and OFF |
+
+**Round shapes in STEP.** OpenSCAD makes cylinders from many flat strips, and STEP files show them that
+way. Set `scad.export.step` to `round`, and cylinders, cones, spheres and tori become truly round, which
+is easier to work with in CAD. What is not clearly round stays flat, such as ovals and shapes with 12
+sides or fewer. If a program has trouble with such a file, use `faceted`. Round faces will be part of
+[RiverSCAD Pro](#riverscad-pro), and are free for now.
+
+## Libraries, files and fonts
+
+- **Files in your project** work with `include`, `use`, `import()` and `surface()`.
+- **Shared libraries:** list the folder that contains them in your settings. If BOSL2 is in
+  `~/openscad/BOSL2`, that is:
+
+  ```json
+  "scad.libraryFolders": ["~/openscad"]
+  ```
+
+- **Fonts:** `text()` uses the Liberation fonts that come with RiverSCAD, and not those of your
+  computer. For another one, put its file in your project and add `use <font.ttf>`.
 
 ## Writing code
 
-Mistakes in the syntax are underlined as you type, and listed in the Problems panel. No preview
-is needed for that. While one is open, you also see the other errors and warnings there, for
-included files too. An error raised inside a library is shown on the
-line of yours that led to it, with links to the library's code.
-
-While you type, suggestions list the names that fit: modules, functions, variables and
-parameters, from your files, your libraries and the language itself. Inside parentheses, a hint
-shows the parameters. What is said about a name comes from the comment above its definition.
-Press `F12`, or `Ctrl`-click (`Cmd`-click on a Mac), to go to where a name is defined, or on an
-`include` or `use` to open that file.
+Mistakes are underlined and listed in the Problems panel. While you type, you get suggestions from your
+own files, your libraries and the language. Press `F12` on a name to see where it is defined.
 
 ## Settings
 
-Use the gear in the preview, or run **RiverSCAD: Open Settings**.
+Click the gear above the preview, or run **RiverSCAD: Open Settings**.
 
-| Setting | For |
+| Setting | What it does |
 |---|---|
-| `scad.hints.enabled` | Suggestions and parameter hints while typing. On unless you turn it off |
-| `scad.preview.colorScheme` | Colours of the 3D view |
-| `scad.export.step` | Faces in STEP files: `faceted` for one per flat side, `round` for true round faces, or `triangles` for one per triangle |
-| `scad.preview.show` | Whether previews start with the axes, the grid, and the edges of the model. The buttons and keys change it for one preview |
-| `scad.preview.update` | When the preview follows the code: `onType`, or `onSave` for models that take long |
-| `scad.preview.debounceMs` | How long to wait after a change before the preview follows |
-| `scad.export.format` | The format that **Export…** suggests for 3D models. `stl` unless you change it |
-| `scad.libraryFolders` | Where shared libraries are |
+| `scad.preview.update` | Follow the code as you type, or only when you save |
+| `scad.preview.debounceMs` | How long to wait after you type |
+| `scad.preview.show` | Start with axes, grid and edges, or without |
+| `scad.preview.colorScheme` | Colours of the preview |
+| `scad.export.format` | The format to suggest first |
+| `scad.export.step` | Faces in STEP files: `faceted`, `round` or `triangles` |
+| `scad.libraryFolders` | Where your shared libraries are |
+| `scad.hints.enabled` | Suggestions and hints while you type |
 
-## Compared with OpenSCAD
+## Questions
 
-RiverSCAD has an engine of its own, on top of the Manifold geometry library that OpenSCAD uses too.
-It is made to show the same as OpenSCAD 2026.01.02, and is checked against it on more than 1,600
-models. In a few places it differs on purpose. For example, `hull()` and `minkowski()` are exact, and
-damaged or unusual files in `import()` give a clear message or are read where OpenSCAD fails.
+**The preview is slow.** Lower `$fn` while you work on the model, or set `scad.preview.update` to `onSave`.
 
-Known limits:
+**I see suggestions twice.** Another OpenSCAD extension makes them too. Turn off `scad.hints.enabled`, or
+the other extension.
 
-- `text()` has the Liberation fonts only, unless you add font files.
-- STEP files can be written, but not read.
-- STEP files with `round` faces are in rare cases not valid. If a CAD program does not take one, use
-  `faceted`.
+**Is it the same as OpenSCAD?** Nearly. RiverSCAD has its own engine, which is compared with OpenSCAD on
+more than 1,600 models. In a few places it differs on purpose: for example, `hull()` and `minkowski()` are
+exact.
 
-Something else that is not right? Please
-[report it](https://github.com/rivermicro/riverscad/issues), if possible with the model.
+**Can it open STEP files?** No, it can only write them.
+
+**Something is wrong, or missing.** Please
+[tell us](https://github.com/rivermicro/riverscad/issues), if possible with the model.
+
+## RiverSCAD Pro
+
+We plan a paid version for people who work with CAD programs. True round faces in STEP files will be part
+of it, and are free until then. Everything else in this version stays free.
+[What should Pro do for you?](https://github.com/rivermicro/riverscad/issues)
 
 ## Licence
 
-RiverSCAD is free to use, also at work. It is not open source: the [licence](LICENSE) says what you may
-do with it. Whatever you make with it is yours. It includes Manifold, three.js and the Liberation fonts,
-which have licences of their own, in the `third_party` folder of the extension.
+This version of RiverSCAD is free to use, also at work, and what you make with it is yours. It is not open
+source; see the [licence](LICENSE). It includes Manifold, three.js and the Liberation fonts, whose
+licences are in the extension's `third_party` folder.
 
-RiverSCAD is an independent project. It is not made, endorsed or supported by the OpenSCAD project.
-"OpenSCAD" is used only to say which files it is for.
+RiverSCAD is an independent project, not made, endorsed or supported by the OpenSCAD project.
