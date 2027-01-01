@@ -116,10 +116,9 @@ gap = 0.2;
 | Mesh tools | PLY, OFF, OBJ, AMF | PLY and OFF |
 
 **Round shapes in STEP.** OpenSCAD makes cylinders from many flat strips, and STEP files show them that
-way. Set `scad.export.step` to `round`, and cylinders, cones, spheres and tori become truly round, which
-is easier to work with in CAD. What is not clearly round stays flat, such as ovals and shapes with 12
-sides or fewer. If a program has trouble with such a file, use `faceted`. Round faces will be part of
-[RiverSCAD Pro](#riverscad-pro), and are free for now.
+way: each strip is a face. A higher `$fn` makes them rounder, and the files larger. True round faces are
+planned for [RiverSCAD Pro](#riverscad-pro). If a program has trouble with a file, set `scad.export.step`
+to `triangles`.
 
 ## Libraries, files and fonts
 
@@ -150,7 +149,7 @@ Click the gear above the preview, or run **RiverSCAD: Open Settings**.
 | `scad.preview.show` | Start with axes, grid and edges, or without |
 | `scad.preview.colorScheme` | Colours of the preview |
 | `scad.export.format` | The format to suggest first |
-| `scad.export.step` | Faces in STEP files: `faceted`, `round` or `triangles` |
+| `scad.export.step` | Faces in STEP files: `faceted` or `triangles` |
 | `scad.libraryFolders` | Where your shared libraries are |
 | `scad.hints.enabled` | Suggestions and hints while you type |
 
@@ -172,14 +171,19 @@ exact.
 
 ## RiverSCAD Pro
 
-We plan a paid version for people who work with CAD programs. True round faces in STEP files will be part
-of it, and are free until then. Everything else in this version stays free.
-[What should Pro do for you?](https://github.com/rivermicro/riverscad/issues)
+RiverSCAD is free, and stays free. For people who work with CAD programs, we plan a separate paid version
+with more. The first thing in it: STEP files with **true round faces**, so that a cylinder is one smooth
+face and not many flat strips. [What else should Pro do for you?](https://github.com/rivermicro/riverscad/issues)
 
 ## Licence
 
-This version of RiverSCAD is free to use, also at work, and what you make with it is yours. It is not open
-source; see the [licence](LICENSE). It includes Manifold, three.js and the Liberation fonts, whose
-licences are in the extension's `third_party` folder.
+Copyright © 2026–2027 River Microelectronics.
+
+RiverSCAD is free software under the [GNU General Public License](LICENSE), version 3 or later. You may use
+it for anything, also at work, and share and change it under the same licence. It comes without any
+warranty. The source code is [on GitHub](https://github.com/rivermicro/riverscad).
+
+What you make with RiverSCAD is yours. The licences of Manifold, three.js and the Liberation fonts, which it
+includes, are in the `third_party` folder.
 
 RiverSCAD is an independent project, not made, endorsed or supported by the OpenSCAD project.

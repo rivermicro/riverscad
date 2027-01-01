@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "OpenSCAD",
+  "scopeName": "source.scad",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#builtins" },
+    { "include": "#special-vars" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.scad", "match": "//.*$" },
+        { "name": "comment.block.scad", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.scad",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.scad", "match": "\\\\." }]
+    },
+    "numbers": {
+      "name": "constant.numeric.scad",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.scad",
+      "match": "\\b(module|function|if|else|for|let|each|assert|echo|include|use|true|false|undef)\\b"
+    },
+    "builtins": {
+      "name": "support.function.scad",
+      "match": "\\b(cube|sphere|cylinder|polyhedron|polygon|circle|square|translate|rotate|scale|mirror|multmatrix|color|union|difference|intersection|hull|minkowski|linear_extrude|rotate_extrude|text|import|render|surface|projection|offset|resize)\\b"
+    },
+    "special-vars": {
+      "name": "variable.language.scad",
+      "match": "\\$(fn|fa|fs|t|vpr|vpt|vpd|vpf|children|preview)\\b"
+    }
+  }
+}

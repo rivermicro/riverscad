@@ -1,0 +1,310 @@
+{
+  "name": "riverscad",
+  "displayName": "RiverSCAD – Live Preview for OpenSCAD",
+  "description": "Live 3D preview, parameters and export for OpenSCAD (.scad) models, including STEP for CAD programs. Nothing else to install.",
+  "version": "0.9.0",
+  "publisher": "rivermicro",
+  "author": {
+    "name": "River Microelectronics"
+  },
+  "license": "GPL-3.0-or-later",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1d2330",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rivermicro/riverscad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rivermicro/riverscad/issues"
+  },
+  "homepage": "https://github.com/rivermicro/riverscad#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "openscad",
+    "scad",
+    "cad",
+    "3d",
+    "3d printing",
+    "stl",
+    "3mf",
+    "step",
+    "preview",
+    "customizer",
+    "bosl2"
+  ],
+  "activationEvents": [
+    "onLanguage:scad",
+    "onWebviewPanel:scad.preview"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "scad",
+        "aliases": [
+          "OpenSCAD",
+          "scad"
+        ],
+        "extensions": [
+          ".scad"
+        ],
+        "configuration": "./language/language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "scad",
+        "scopeName": "source.scad",
+        "path": "./language/scad.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "scad.showPreview",
+        "title": "Open Preview",
+        "category": "RiverSCAD",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "scad.showPreviewToSide",
+        "title": "Open Preview to the Side",
+        "category": "RiverSCAD",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "scad.render",
+        "title": "Render",
+        "category": "RiverSCAD",
+        "icon": "$(play)"
+      },
+      {
+        "command": "scad.export",
+        "title": "Export Model…",
+        "category": "RiverSCAD",
+        "icon": "$(export)"
+      },
+      {
+        "command": "scad.openSettings",
+        "title": "Open Settings",
+        "category": "RiverSCAD",
+        "icon": "$(gear)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "scad.showPreviewToSide",
+          "when": "editorLangId == scad",
+          "group": "navigation",
+          "alt": "scad.showPreview"
+        },
+        {
+          "command": "scad.openSettings",
+          "when": "editorLangId == scad || activeWebviewPanelId == scad.preview",
+          "group": "9_scad"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "scad.showPreview",
+          "when": "editorLangId == scad"
+        },
+        {
+          "command": "scad.showPreviewToSide",
+          "when": "editorLangId == scad"
+        },
+        {
+          "command": "scad.render",
+          "when": "activeWebviewPanelId == scad.preview"
+        },
+        {
+          "command": "scad.export",
+          "when": "activeWebviewPanelId == scad.preview"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "scad.showPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == scad"
+      }
+    ],
+    "configuration": {
+      "title": "RiverSCAD",
+      "properties": {
+        "scad.hints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "language-overridable",
+          "description": "Suggest names and show parameters while typing. Go to Definition works either way.",
+          "order": 1
+        },
+        "scad.preview.colorScheme": {
+          "type": "string",
+          "enum": [
+            "Editor theme",
+            "Paper",
+            "Porcelain",
+            "Meadow",
+            "Blueprint",
+            "Graphite",
+            "Ember",
+            "Midnight"
+          ],
+          "default": "Editor theme",
+          "description": "Colors of the 3D view: those of the editor's theme, or a fixed color scheme.",
+          "order": 2
+        },
+        "scad.preview.show": {
+          "type": "object",
+          "properties": {
+            "coordinates": {
+              "type": "boolean",
+              "default": true,
+              "description": "The axes, with their coordinates."
+            },
+            "grid": {
+              "type": "boolean",
+              "default": true,
+              "description": "The grid."
+            },
+            "edges": {
+              "type": "boolean",
+              "default": false,
+              "description": "The edges of the model, as lines."
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "coordinates": true,
+            "grid": true,
+            "edges": false
+          },
+          "scope": "resource",
+          "description": "What previews show to begin with. The buttons in a preview change it for that preview only.",
+          "order": 3
+        },
+        "scad.preview.update": {
+          "type": "string",
+          "enum": [
+            "onType",
+            "onSave"
+          ],
+          "enumDescriptions": [
+            "While you type, after a short pause.",
+            "When you save. For models that take long."
+          ],
+          "default": "onType",
+          "scope": "resource",
+          "description": "When the preview follows changes to the code.",
+          "order": 4
+        },
+        "scad.preview.debounceMs": {
+          "type": "number",
+          "default": 400,
+          "minimum": 0,
+          "description": "How long to wait after a change before updating the preview, in milliseconds.",
+          "order": 5
+        },
+        "scad.export.format": {
+          "type": "string",
+          "enum": [
+            "stl",
+            "3mf",
+            "step",
+            "glb",
+            "ply",
+            "off",
+            "obj",
+            "amf"
+          ],
+          "enumDescriptions": [
+            "For 3D printing.",
+            "For 3D printing, with colors.",
+            "For CAD programs.",
+            "For viewers and the web, with colors.",
+            "For mesh tools, with colors.",
+            "For mesh tools, with colors.",
+            "For mesh tools.",
+            "For mesh tools."
+          ],
+          "default": "stl",
+          "scope": "resource",
+          "description": "The format that the export dialog suggests for 3D models. You can still choose another one there.",
+          "order": 6
+        },
+        "scad.export.step": {
+          "type": "string",
+          "enum": [
+            "faceted",
+            "triangles"
+          ],
+          "enumDescriptions": [
+            "Flat sides are one face each. Best for working on the model in a CAD program.",
+            "Every triangle is a face. Makes larger files, for programs that have trouble with the other kind."
+          ],
+          "default": "faceted",
+          "scope": "resource",
+          "description": "The faces in exported STEP files.",
+          "order": 7
+        },
+        "scad.libraryFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine-overridable",
+          "markdownDescription": "Folders to search for `include` and `use` files that are not next to the model, in order. For `include <BOSL2/std.scad>`, list the folder that contains `BOSL2`. Paths can be absolute, start with `~/`, or be relative to the workspace folder.",
+          "order": 8
+        }
+      }
+    }
+  },
+  "scripts": {
+    "fetch-vendor": "node scripts/fetch-vendor.js",
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "npm run typecheck && npm test && node esbuild.js --production",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test test/unit.mjs test/lang.mjs test/evaluator.mjs test/parameters.mjs test/hints.mjs test/geometry.mjs test/files.mjs test/exports.mjs test/progress.mjs test/edges.mjs test/svg.mjs test/dxf.mjs test/text.mjs test/compare/compare.test.mjs test/compare/reference.test.mjs",
+    "compare": "node --no-warnings test/compare/run.mjs",
+    "compare:language": "node --no-warnings test/compare/language.mjs",
+    "compare:app": "node --no-warnings test/compare/app.mjs",
+    "compare:parser": "node --no-warnings test/compare/parser.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/three": "^0.188.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.21.0",
+    "manifold-3d": "4.0.0",
+    "three": "^0.188.0",
+    "typescript": "^5.4.0"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Library folders set by the workspace are ignored until it is trusted.",
+      "restrictedConfigurations": [
+        "scad.libraryFolders"
+      ]
+    }
+  }
+}
